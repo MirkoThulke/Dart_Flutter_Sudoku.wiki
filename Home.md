@@ -3,6 +3,19 @@
 ## about 
 Flutter project for Android programmed in DART language , Editor : Visual Studio Code . Background : Sudoku training app as a study project to gain skills in Android App development tools with RUST back-end.
 
+## DevOps Flutter Pipeline Knowledge Base
+
+This wiki documents the architecture, toolchain and CI/CD pipeline
+for the Flutter Android build system.
+
+## Sections
+- Toolchain Setup
+- Docker Architecture
+- CI/CD Pipeline
+- Android Build System
+- Deployment Process
+- Troubleshooting
+
 ## Debug version design
 
 <a href="https://github.com/user-attachments/assets/819d9cd9-6691-4d2f-b944-132706124644">
