@@ -8,27 +8,32 @@ Flutter project for Android programmed in DART language , Editor : Visual Studio
 This wiki documents the architecture, toolchain and CI/CD pipeline
 for the Flutter Android build system.
 
-## Sections
-- Toolchain Setup
-- Docker Architecture
-- CI/CD Pipeline
-- Android Build System
-- Deployment Process
-- Troubleshooting
+- GitHub Wiki	Detailed knowledge base
+    - Home
+        - System Overview
+        - Toolchain Overview
+        - Docker Architecture
+        - Jenkins Pipeline
+        - Android Build System
+        - Release Process
+        - Secrets & Signing
+        - Troubleshooting
+        - Architecture Decisions
+    - PlantUML	Visual architecture & process explanation
 
 Home
-├── System Overview
-├── Toolchain
-│   ├── Flutter
-│   ├── Gradle & AGP
-│   ├── Java & SDK
-├── Docker
-│   ├── Jenkins Container
-│   ├── Flutter Build Container
-├── CI-CD
-│   ├── Jenkinsfile
-│   ├── Test Stages
-├── Deployment
+- System Overview
+- Toolchain
+  - Flutter
+  - Gradle & AGP
+  - Java & SDK
+- Docker
+  - Jenkins Container
+  - Flutter Build Container
+- CI-CD
+  - Jenkinsfile
+  - Test Stages
+- Deployment
 
 
 ## Debug version design
