@@ -9,9 +9,7 @@ sudo mkdir -p /home/mirko/jenkins_host_home
 sudo chown -R 2000:2000 /home/mirko/jenkins_host_home
 sudo chmod -R 770 /home/mirko/jenkins_host_home
 
-sudo mkdir -p /home/mirko/jenkins_host_cache/gradle
-sudo mkdir -p /home/mirko/jenkins_host_cache/pub
-sudo mkdir -p /home/mirko/jenkins_host_cache/cargo
+sudo mkdir -p /home/mirko/jenkins_host_cache
 sudo chown -R 2000:2000 /home/mirko/jenkins_host_cache
 sudo chmod -R 770 /home/mirko/jenkins_host_cache
 ```
@@ -79,7 +77,14 @@ Configure Pipeline Job:
 # RUN THE FLUTTER CONTAINER — DEBUGGING ONLY
 
 ```bash
-docker run -it --rm \
+docker run -it --rm -v \
+  -v /home/mirko/jenkins_host_cache:/var/jenkins_home/workspace/Flutter_Docker_Pipeline/jenkins_container_cache \
+  -v /home/mirko/jenkins_host_home:/var/jenkins_home/workspace/Flutter_Docker_Pipeline/jenkins_container_workspace \
+  mirkoth/flutter_rust_env:latest /bin/bash
+```
+
+```bash
+docker run -it -v \
   -v /home/mirko/jenkins_host_cache:/var/jenkins_home/workspace/Flutter_Docker_Pipeline/jenkins_container_cache \
   -v /home/mirko/jenkins_host_home:/var/jenkins_home/workspace/Flutter_Docker_Pipeline/jenkins_container_workspace \
   mirkoth/flutter_rust_env:latest /bin/bash
@@ -240,6 +245,9 @@ Container (Flutter)
 4. Source code is bind-mounted into build container → reproducible, isolated builds  
 5. Toolchains are read-only inside container
 
+---
+
+# Summary
 
 ```text
 Host (WSL2 / Linux)
@@ -293,6 +301,7 @@ Flutter Build Container (flutter_rust_env)
 │ /opt/rust/cargo    ← read-only Rust binaries
 │ /opt/android/sdk   ← read-only Android SDK/NDK
 └───────────────────────────────────────────────┘
+```
 
 ---
 
