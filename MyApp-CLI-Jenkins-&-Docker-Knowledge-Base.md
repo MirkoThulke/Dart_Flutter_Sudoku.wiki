@@ -164,6 +164,24 @@ This workspace is bind-mounted READ/WRITE into the build container:
 +---------------------------+
 ```
 
+### Key Flow Notes
+
+1. **Workspace mount**:
+   - Host `jenkins_host_home/job@N` → Jenkins `/var/jenkins_home/workspace/job@N` → Flutter `/sudoku_app`
+   - Contains `git_checkout/`, build dirs, `.gradle/`, artifacts folder.
+
+2. **Cache mount**:
+   - Host `jenkins_host_cache` → Flutter `/jenkins_container_cache`
+   - Holds `.gradle`, `.pub-cache`, `flutter` cache.
+
+3. **Toolchains**:
+   - Flutter, Rust, Android SDK/NDK → read-only in container (`/opt/...`)
+   - Ensures builds are reproducible and isolated.
+
+4. **Artifacts**:
+   - Flutter build outputs (`APK/AAB`) copied to `/sudoku_app/artifacts/` (bind-mounted to host if needed).
+
+
 ---
 
 # Host / Container Mapping
@@ -221,6 +239,60 @@ Container (Flutter)
 3. NEVER store caches under ephemeral workspace  
 4. Source code is bind-mounted into build container → reproducible, isolated builds  
 5. Toolchains are read-only inside container
+
+
+```text
+Host (WSL2 / Linux)
+┌───────────────────────────────────────────────┐
+│ jenkins_host_home        ← ephemeral workspace│
+│ └─ job@N                                      │
+│    └─ source code (bind-mounted)              │
+│                                               │
+│ jenkins_host_cache       ← persistent caches  │
+│ ├─ gradle  → /jenkins_container_cache/.gradle │
+│ ├─ pub     → /jenkins_container_cache/.pub-cache
+│ └─ flutter → /jenkins_container_cache/flutter │
+└───────────────────────────────────────────────┘
+                 │ docker run
+                 ▼
+Jenkins Container (/var/jenkins_home)
+┌───────────────────────────────────────────────┐
+│ /var/jenkins_home/workspace/job@N             │
+│  └─ ephemeral source code                     │
+│      ├─ git_checkout/                         │
+│      │   ├─ android/                          │
+│      │   ├─ rust/rust_lib/                    │
+│      │   └─ scripts/                          │
+│      ├─ build/                                │
+│      ├─ android/build/                        │
+│      ├─ .gradle/                              │
+│      ├─ android/.gradle/                      │
+│      └─ artifacts/                            │
+└───────────────────────────────────────────────┘
+                 │ docker run
+                 ▼
+Flutter Build Container (flutter_rust_env)
+┌───────────────────────────────────────────────┐
+│ /sudoku_app (FLUTTER_CONTAINER_WORKSPACE)     │
+│  ├─ git_checkout/                             │
+│  │   ├─ android/                              │
+│  │   ├─ rust/rust_lib/                        │
+│  │   └─ scripts/                              │
+│  ├─ build/                                    │
+│  ├─ android/build/                            │
+│  ├─ .gradle/                                  │
+│  └─ artifacts/                                │
+│                                               │
+│ /jenkins_container_cache (FLUTTER_CONTAINER_CACHE)
+│  ├─ .gradle
+│  ├─ .pub-cache
+│  └─ flutter
+│                                               │
+│ /opt/flutter       ← read-only Flutter SDK
+│ /opt/rust/rustup   ← read-only Rust toolchain
+│ /opt/rust/cargo    ← read-only Rust binaries
+│ /opt/android/sdk   ← read-only Android SDK/NDK
+└───────────────────────────────────────────────┘
 
 ---
 
