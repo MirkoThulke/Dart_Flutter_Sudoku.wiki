@@ -198,6 +198,7 @@ Host (WSL2 / Linux)
 │     ├── pub     → /home/jenkins/.pub-cache
 │     └── cargo   → /home/jenkins/.cargo
 └── Docker daemon
+      └── /var/run/docker.sock
       │
       └── Jenkins container
           └── /var/jenkins_home/workspace/job@N  ← ephemeral source code
@@ -234,7 +235,16 @@ Container (Flutter)
 │ ${RUSTUP_HOME}, ${CARGO_HOME} <- read-only Rust toolchain
 │ ${ANDROID_SDK_ROOT}           <- read-only Android SDK/NDK
 └─────────────────────────────┘
+
+**Volumes & Bind Mounts in docker run**:
+```bash
+ -v $WORKSPACE:/sudoku_app                   ← Jenkins workspace → build container
+ -v /home/mirko/jenkins_host_cache/gradle:/home/jenkins/.gradle
+ -v /home/mirko/jenkins_host_cache/pub:/home/jenkins/.pub-cache
+ -v /home/mirko/jenkins_host_cache/cargo:/home/jenkins/.cargo
 ```
+
+
 
 **Key Rules**:
 
