@@ -299,6 +299,75 @@ Example:
 ```
 
 ---
+
+# Options / Purpose
+
+```bash
+ -w /sudoku_app
+Sets the working directory inside the container
+ (equivalent to: cd /sudoku_app)
+
+-d	                                            Run in background
+--name jenkins_container_sudoku	                    Name the container
+-p 8080:8080	                                    Jenkins web UI
+-p 50000:50000	                                    Jenkins agents
+-v …:/var/jenkins_home	                            Persist Jenkins data
+-v …:/FLUTTER_CONTAINER_WORKSPACE	            Persist Jenkins build data
+-v /var/run/docker.sock:/var/run/docker.sock	    Let Jenkins control Docker
+jenkins_container_sudoku:lts	                    Jenkins image
+```
+**SUMMARY (Golden CI Rule)**:
+
+Workspace  = dynamic, disposable sandbox
+Home dir   = stable, persistent caches
+
+NEVER store caches under $FLUTTER_CONTAINER_WORKSPACE
+
+```
+ ┌──────────────────────────────┐
+ │ Jenkins IMAGE                │  ← static
+ │  - Jenkins                   │
+ │  - Plugins                   │
+ └──────────────┬───────────────┘
+                 │ container start
+                ▼
+ ┌──────────────────────────────┐
+ │ Jenkins CONTAINER (runtime)  │  ← mutable
+ │                              │
+ │ /var/jenkins_home  (volume)  │
+ │   └── workspace/             │
+ │       └── job@N/             │    
+ │           └── source code    │  ← checked out here
+ └──────────────┬───────────────┘
+                │ docker run
+                ▼
+  ┌──────────────────────────────┐
+  │ Build container              │
+  │  flutter_rust_env            │
+  │                              │
+  │ /sudoku_app  ← bind mount    │
+  │   (same files)               │
+  └──────────────────────────────┘
+```
+---
+
+# DIFFERENT EXECUTION CONTEXTS
+
+1) Host (WSL2 / Linux)
+   - Owns Docker daemon
+   - Owns persistent volumes
+
+2) Jenkins container (runtime)
+   - Runs Jenkins
+   - Performs Git checkout into dynamic workspaces
+   - Owns pipeline orchestration
+
+3) Flutter build container
+   - Stateless
+   - Receives source code via bind mount from Jenkins workspace
+   - Uses host-mounted caches
+
+---
 # Summary
 
 ```text
@@ -353,7 +422,9 @@ Flutter Build Container (flutter_rust_env)
 │ /opt/rust/cargo    ← read-only Rust binaries
 │ /opt/android/sdk   ← read-only Android SDK/NDK
 └───────────────────────────────────────────────┘
+
 ```
+
 
 ---
 
