@@ -6,6 +6,10 @@ Flutter project for Android programmed in DART language , Editor : Visual Studio
 ## Workflow overview
 ![Flutter in Docker](https://github.com/MirkoThulke/Dart_Flutter_Sudoku/blob/iteration3/doc/pictures/flutter-in-docker-2026-v02.png?raw=true)
 
+## Debug version design
+![Flutter App Screenshot](https://github.com/MirkoThulke/Dart_Flutter_Sudoku/blob/iteration3/doc/pictures/flutter-app-screenshot.jpg?raw=true)
+
+
 ## DevOps Flutter Pipeline Knowledge Base
 
 This wiki documents the architecture, toolchain and CI/CD pipeline
@@ -38,12 +42,6 @@ Home
   - Test Stages
 - Deployment
 
-
-## Debug version design
-
-<a href="https://github.com/user-attachments/assets/819d9cd9-6691-4d2f-b944-132706124644">
-  <img src="https://github.com/user-attachments/assets/819d9cd9-6691-4d2f-b944-132706124644" width="400" alt="1000008298" />
-</a>
 
 ## PlantUML class overview
 
