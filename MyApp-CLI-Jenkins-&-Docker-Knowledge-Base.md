@@ -235,8 +235,10 @@ Container (Flutter)
 │ ${RUSTUP_HOME}, ${CARGO_HOME} <- read-only Rust toolchain
 │ ${ANDROID_SDK_ROOT}           <- read-only Android SDK/NDK
 └─────────────────────────────┘
+```
 
 **Volumes & Bind Mounts in docker run**:
+
 ```bash
  -v $WORKSPACE:/sudoku_app                   ← Jenkins workspace → build container
  -v /home/mirko/jenkins_host_cache/gradle:/home/jenkins/.gradle
