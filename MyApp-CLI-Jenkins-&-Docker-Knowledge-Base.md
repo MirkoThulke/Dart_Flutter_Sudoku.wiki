@@ -366,6 +366,58 @@ NEVER store caches under $FLUTTER_CONTAINER_WORKSPACE
    - Stateless
    - Receives source code via bind mount from Jenkins workspace
    - Uses host-mounted caches
+---
+
+
+# Host → Jenkins → Build Container Mapping
+```
+Host (WSL2 / Linux)
+├── jenkins_host_home       ← Jenkins data (persistent)
+├── jenkins_host_cache           ← Gradle / Pub / Cargo caches
+│
+└── Docker daemon
+    │
+    └── Jenkins container
+          └── /var/jenkins_home/workspace/job@N  ← ephemeral source code
+              │
+             └── docker run → flutter_rust_env
+                  ├── /sudoku_app               ← bind-mounted workspace
+                  ├── /home/jenkins/.gradle     ← persistent host cache
+                  ├── /home/jenkins/.pub-cache  ← persistent host cache
+                  └── /home/jenkins/.cargo      ← persistent host cache
+```
+---
+
+# Container (Flutter)
+
+```
+ ┌─────────────────────────────┐
+ │ ${FLUTTER_CONTAINER_WORKSPACE}       <- mounted from host /${JOB_NAME}
+ │  ├── git_checkout/           <- cloned repo
+ │  ├── build/                 <- ephemeral Flutter build output
+ │  ├── android/build/         <- ephemeral Android build output
+ │  ├── .gradle/               <- ephemeral Gradle output (job local)
+ │  └── artifacts/             <- mounted to host artifacts/
+ │
+ │ ${FLUTTER_CONTAINER_CACHE}           <- mounted from host jenkins_host_cache
+ │  ├── .home/                 <- container HOME directory (ephemeral)
+ │  ├── .pub-cache             <- Dart/Flutter cache
+ │  ├── .gradle                <- Gradle cache
+ │  ├── flutter/               <- Flutter engine cache
+ │  └── rust/                  <- Rust build cache
+ │
+ │ ${FLUTTER_ROOT}              <- read-only Flutter SDK
+ │ ${RUSTUP_HOME}, ${CARGO_HOME} <- read-only Rust toolchain
+ │ ${ANDROID_SDK_ROOT}           <- read-only Android SDK/NDK
+ └─────────────────────────────┘
+```
+
+**Key Rules**
+1) Workspace (FLUTTER_CONTAINER_WORKSPACE) = ephemeral → safe to delete after build
+2) Cache (FLUTTER_CONTAINER_CACHE / host-mounted) = persistent → survives builds
+3) NEVER store caches under ephemeral workspace
+4) Source code is bind-mounted into build container → reproducible, isolated builds
+5) Toolchains are read-only inside container
 
 ---
 # Summary
