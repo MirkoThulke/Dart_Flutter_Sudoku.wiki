@@ -237,6 +237,7 @@ Container (Flutter)
 └─────────────────────────────┘
 ```
 
+---
 **Volumes & Bind Mounts in docker run**:
 
 ```bash
@@ -247,7 +248,7 @@ Container (Flutter)
 ```
 
 
-
+---
 **Key Rules**:
 
 1. Workspace (FLUTTER_CONTAINER_WORKSPACE) = ephemeral → safe to delete after build  
@@ -256,6 +257,13 @@ Container (Flutter)
 4. Source code is bind-mounted into build container → reproducible, isolated builds  
 5. Toolchains are read-only inside container
 
+---
+**Build artifacts**:
+Jenkins archives artifacts from the workspace into:
+```bash
+/var/jenkins_home/jobs/<job-name>/builds/<build-id>/archive/
+```
+ (The workspace itself may be deleted or recreated at any time)
 ---
 
 # Summary
