@@ -263,9 +263,41 @@ Jenkins archives artifacts from the workspace into:
 ```bash
 /var/jenkins_home/jobs/<job-name>/builds/<build-id>/archive/
 ```
- (The workspace itself may be deleted or recreated at any time)
+The workspace itself may be deleted or recreated at any time
 ---
 
+//  ------------------------------------------------------------
+//  Persist Jenkins data on the host machine:
+//
+//   -v /home/mirko/jenkins_host_home:/var/jenkins_home
+//
+//  Persist build caches on the host machine (IMPORTANT):
+//
+//   -v /home/mirko/jenkins_host_cache/gradle:/home/jenkins/.gradle
+//   -v /home/mirko/jenkins_host_cache/pub:/home/jenkins/.pub-cache
+//   -v /home/mirko/jenkins_host_cache/cargo:/home/jenkins/.cargo
+//
+//   🚨 CACHES MUST NOT BE MOUNTED UNDER $FLUTTER_CONTAINER_WORKSPACE
+//
+//  ------------------------------------------------------------
+
+---
+# Docker bind mount syntax:
+
+```bash
+docker run -v <host-path>:<container-path>[:opts]
+
+```
+Example:
+```bash
+     docker run \
+       -v $FLUTTER_CONTAINER_WORKSPACE:/sudoku_app \
+       -v /home/mirko/jenkins_host_cache/gradle:/home/jenkins/.gradle \
+       -v /home/mirko/jenkins_host_cache/pub:/home/jenkins/.pub-cache \
+      -v /home/mirko/jenkins_host_cache/cargo:/home/jenkins/.cargo
+```
+
+---
 # Summary
 
 ```text
