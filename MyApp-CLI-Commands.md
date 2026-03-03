@@ -1,7 +1,8 @@
- ------------------------------------------------------------
+# ------------------------------------------------------------
 # RUN THE JENKINS CONTAINER — STEP 1/4
 # ------------------------------------------------------------
-# Prepare HOST directories (persistent)
+
+Prepare HOST directories (persistent):
 
 ```bash
 sudo mkdir -p /home/mirko/jenkins_host_home
@@ -33,9 +34,7 @@ ls -ld /home/mirko/jenkins_home_host_mount
 
 ---
 
-# ------------------------------------------------------------
 # RUN THE JENKINS CONTAINER — STEP 2/4
-# ------------------------------------------------------------
 Enter the Jenkins container shell:
 
 ```bash
@@ -45,9 +44,7 @@ docker exec -it jenkins_sudoku_container bash
 
 ---
 
-# ------------------------------------------------------------
 # RUN THE JENKINS CONTAINER — STEP 3/4
-# ------------------------------------------------------------
 Print initial admin password:
 
 ```bash
@@ -57,9 +54,7 @@ exit
 
 ---
 
-# ------------------------------------------------------------
 # RUN THE JENKINS CONTAINER — STEP 4/4
-# ------------------------------------------------------------
 Open Jenkins UI:
 
 ```
@@ -81,9 +76,8 @@ Configure Pipeline Job:
 
 ---
 
-# ------------------------------------------------------------
 # RUN THE FLUTTER CONTAINER — DEBUGGING ONLY
-# ------------------------------------------------------------
+
 ```bash
 docker run -it --rm \
   -v /home/mirko/jenkins_host_cache:/var/jenkins_home/workspace/Flutter_Docker_Pipeline/jenkins_container_cache \
@@ -93,9 +87,7 @@ docker run -it --rm \
 
 ---
 
-# ------------------------------------------------------------
 # CI Workflow: GitHub → Jenkins (container) → flutter_rust_env (build container)
-# ------------------------------------------------------------
 
 ```
 Azure VM
@@ -110,9 +102,7 @@ Local PC (WSL)
 
 ---
 
-# ------------------------------------------------------------
 # CORE CONCEPTS (IMPORTANT)
-# ------------------------------------------------------------
 
 - Jenkins workspaces are **DYNAMIC** and **EPHEMERAL**  
   (Flutter_Docker_Pipeline, Flutter_Docker_Pipeline@2, @3, …)
@@ -123,9 +113,7 @@ Local PC (WSL)
 
 ---
 
-# ------------------------------------------------------------
 # Workspace Bind Mount
-# ------------------------------------------------------------
 Jenkins pulls your app from GitHub into its workspace:
 
 ```
@@ -178,9 +166,7 @@ This workspace is bind-mounted READ/WRITE into the build container:
 
 ---
 
-# ------------------------------------------------------------
 # Host / Container Mapping
-# ------------------------------------------------------------
 
 ```
 Host (WSL2 / Linux)
@@ -203,9 +189,7 @@ Host (WSL2 / Linux)
 
 ---
 
-# ------------------------------------------------------------
 # Flutter Container Layout
-# ------------------------------------------------------------
 
 ```
 Container (Flutter)
