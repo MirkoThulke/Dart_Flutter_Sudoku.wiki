@@ -79,14 +79,14 @@ Configure Pipeline Job:
 ```bash
 docker run -it --rm -v \
   -v /home/mirko/jenkins_host_cache:/var/jenkins_home/workspace/Flutter_Docker_Pipeline/jenkins_container_cache \
-  -v /home/mirko/jenkins_host_home:/var/jenkins_home/workspace/Flutter_Docker_Pipeline/jenkins_container_workspace \
+  -v /home/mirko/jenkins_host_home:/var/jenkins_home/workspace/Flutter_Docker_Pipeline \
   mirkoth/flutter_rust_env:latest /bin/bash
 ```
 
 ```bash
 docker run -it -v \
   -v /home/mirko/jenkins_host_cache:/var/jenkins_home/workspace/Flutter_Docker_Pipeline/jenkins_container_cache \
-  -v /home/mirko/jenkins_host_home:/var/jenkins_home/workspace/Flutter_Docker_Pipeline/jenkins_container_workspace \
+  -v /home/mirko/jenkins_host_home:/var/jenkins_home/workspace/Flutter_Docker_Pipeline \
   mirkoth/flutter_rust_env:latest /bin/bash
 ```
 
@@ -97,7 +97,7 @@ docker run -it -v \
 ```
 Azure VM
  └─ docker build flutter_rust_env
- └─ docker push flutter_rust_env (Docker Hub or GHCR)
+ └─ docker push flutter_rust_env (Docker Hub)
 
 Local PC (WSL)
  └─ docker pull flutter_rust_env
@@ -122,7 +122,7 @@ Local PC (WSL)
 Jenkins pulls your app from GitHub into its workspace:
 
 ```
-/var/jenkins_home/workspace/<job-name>[@N]/jenkins_container_workspace
+/var/jenkins_home/workspace/<job-name>[@N]
 ```
 
 This workspace is bind-mounted READ/WRITE into the build container:
@@ -152,20 +152,19 @@ This workspace is bind-mounted READ/WRITE into the build container:
 |  - Builds APKs / Rust libs|
 |                           |
 |  /sudoku_app              | ← bind-mounted from Jenkins workspace ($WORKSPACE)
-|    └── jenkins_container_workspace/
-|         ├── build/
-|         ├── android/build/
-|         ├── .gradle/
-|         ├── android/.gradle/
-|         ├── rust/rust_lib/target/
-|         └── scripts/
-|              ├── run_integration_test.sh
-|              └── generate_PlantUML_PDF.ps1
+|     ├── build/                  |  ← Flutter ephemeral build output
+|     ├── android/build/          |  ← Flutter ephemeral Android build output
+|     ├── .gradle/                |  ← ephemeral Gradle dirs (container-only)
+|     ├── android/.gradle/        |  ← ephemeral Gradle dirs (container-only)
+|     ├── rust/rust_lib/target/   |  ← Rust ephemeral build output
+|     └── scripts/                |  ← repo scripts
+|          ├── run_integration_test.sh
+|          └── generate_PlantUML_PDF.ps1
 |
 |  /home/jenkins              ← host-mounted persistent caches
-|    ├── .gradle
-|    ├── .pub-cache
-|    └── .cargo
+|    ├── .gradle              ← mapped from JENKINS_HOST_CACHE/gradle
+|    ├── .pub-cache           ← mapped from JENKINS_HOST_CACHE/pub
+|    └── .cargo               ← mapped from JENKINS_HOST_CACHE/cargo
 +---------------------------+
 ```
 
