@@ -1,20 +1,21 @@
+# ------------------------------------------------------------
 # RUN THE JENKINS CONTAINER — STEP 1/4
-
----
-
-## Prepare HOST directories (persistent)
+# ------------------------------------------------------------
+# Prepare HOST directories (persistent)
 
 ```bash
 sudo mkdir -p /home/mirko/jenkins_host_home
 sudo chown -R 2000:2000 /home/mirko/jenkins_host_home
 sudo chmod -R 770 /home/mirko/jenkins_host_home
 
-sudo mkdir -p /home/mirko/jenkins_host_cache
+sudo mkdir -p /home/mirko/jenkins_host_cache/gradle
+sudo mkdir -p /home/mirko/jenkins_host_cache/pub
+sudo mkdir -p /home/mirko/jenkins_host_cache/cargo
 sudo chown -R 2000:2000 /home/mirko/jenkins_host_cache
 sudo chmod -R 770 /home/mirko/jenkins_host_cache
 ```
 
-Start the Jenkins Docker container via your `compose.yaml` file:
+Start the Jenkins Docker container via your `compose.yaml`:
 
 ```bash
 docker compose up -d --build
@@ -24,7 +25,7 @@ docker compose logs -f
 docker compose ps
 ```
 
-Check ownership and permissions of the Jenkins workspace:
+Check ownership and permissions:
 
 ```bash
 ls -ld /home/mirko/jenkins_home_host_mount
@@ -32,8 +33,9 @@ ls -ld /home/mirko/jenkins_home_host_mount
 
 ---
 
+# ------------------------------------------------------------
 # RUN THE JENKINS CONTAINER — STEP 2/4
-
+# ------------------------------------------------------------
 Enter the Jenkins container shell:
 
 ```bash
@@ -43,8 +45,9 @@ docker exec -it jenkins_sudoku_container bash
 
 ---
 
+# ------------------------------------------------------------
 # RUN THE JENKINS CONTAINER — STEP 3/4
-
+# ------------------------------------------------------------
 Print initial admin password:
 
 ```bash
@@ -54,8 +57,9 @@ exit
 
 ---
 
+# ------------------------------------------------------------
 # RUN THE JENKINS CONTAINER — STEP 4/4
-
+# ------------------------------------------------------------
 Open Jenkins UI:
 
 ```
@@ -69,201 +73,170 @@ Configure Pipeline Job:
 - Jenkins CHECKS OUT SOURCE CODE into its dynamic workspace
 - Select path to `Jenkinsfile`
 
-IMPORTANT:
+**IMPORTANT**:
 
 - Source code lives in Jenkins workspace at runtime
 - Source code is NOT baked into any container image
 - Build containers receive source code via bind mount
-- Jenkins orchestrates builds but does NOT compile inside its own container
 
 ---
 
-# RUN THE FLUTTER BUILD CONTAINER — DEBUGGING ONLY
-
+# ------------------------------------------------------------
+# RUN THE FLUTTER CONTAINER — DEBUGGING ONLY
+# ------------------------------------------------------------
 ```bash
 docker run -it --rm \
-  -v /home/mirko/jenkins_host_cache:/jenkins_container_cache \
-  -v /home/mirko/jenkins_host_home:/jenkins_container_workspace \
-  mirkoth/flutter_rust_env:latest \
-  /bin/bash
+  -v /home/mirko/jenkins_host_cache:/var/jenkins_home/workspace/Flutter_Docker_Pipeline/jenkins_container_cache \
+  -v /home/mirko/jenkins_host_home:/var/jenkins_home/workspace/Flutter_Docker_Pipeline/jenkins_container_workspace \
+  mirkoth/flutter_rust_env:latest /bin/bash
 ```
 
 ---
 
-# CI Workflow
-
-GitHub → Jenkins (container) → flutter_rust_env (build container)
+# ------------------------------------------------------------
+# CI Workflow: GitHub → Jenkins (container) → flutter_rust_env (build container)
+# ------------------------------------------------------------
 
 ```
 Azure VM
  └─ docker build flutter_rust_env
- └─ docker push flutter_rust_env
+ └─ docker push flutter_rust_env (Docker Hub or GHCR)
 
 Local PC (WSL)
  └─ docker pull flutter_rust_env
  └─ Jenkins runs locally
- └─ Jenkins runs pipeline
- └─ Jenkins launches isolated build container
- └─ Build container compiles & signs app
+ └─ Builds & deploys app
 ```
 
 ---
 
+# ------------------------------------------------------------
 # CORE CONCEPTS (IMPORTANT)
+# ------------------------------------------------------------
 
-## 1️⃣ Workspace (Dynamic / Ephemeral)
-
-- Jenkins workspaces are DYNAMIC and EPHEMERAL  
+- Jenkins workspaces are **DYNAMIC** and **EPHEMERAL**  
   (Flutter_Docker_Pipeline, Flutter_Docker_Pipeline@2, @3, …)
-- Workspace contains:
-  - Source code
-  - Build outputs
-  - Temporary artifacts
-- Workspace may be deleted at any time
+- Build caches (Gradle / Pub / Cargo) **MUST BE STABLE**  
+  and **MUST NOT live under the Jenkins workspace**
+- Workspace = source code + build outputs (throw-away)
+- Container HOME / CACHE = persistent caches
 
-Workspace path example:
+---
 
-```
-/var/jenkins_home/workspace/<job-name>[@N]
-```
-
-This is bind-mounted into the build container as:
+# ------------------------------------------------------------
+# Workspace Bind Mount
+# ------------------------------------------------------------
+Jenkins pulls your app from GitHub into its workspace:
 
 ```
-/sudoku_app
+/var/jenkins_home/workspace/<job-name>[@N]/jenkins_container_workspace
+```
+
+This workspace is bind-mounted READ/WRITE into the build container:
+
+```
+-v $FLUTTER_CONTAINER_WORKSPACE:/sudoku_app
+```
+
+```
++---------------------------+
+| Jenkins (Docker container)|
+|  - UI / pipelines         |
+|  - Job config             |
+|  - Dynamic workspace      |
+|    (/var/jenkins_home/    |
+|     workspace/<job>@N)    |
++-------------+-------------+
+              |
+              | docker run
+              v
++---------------------------+
+| Flutter Build Container   |
+|  flutter_rust_env         |
+|  - Flutter SDK            |
+|  - Rust toolchain         |
+|  - Android SDK / Gradle   |
+|  - Builds APKs / Rust libs|
+|                           |
+|  /sudoku_app              | ← bind-mounted from Jenkins workspace ($WORKSPACE)
+|    └── jenkins_container_workspace/
+|         ├── build/
+|         ├── android/build/
+|         ├── .gradle/
+|         ├── android/.gradle/
+|         ├── rust/rust_lib/target/
+|         └── scripts/
+|              ├── run_integration_test.sh
+|              └── generate_PlantUML_PDF.ps1
+|
+|  /home/jenkins              ← host-mounted persistent caches
+|    ├── .gradle
+|    ├── .pub-cache
+|    └── .cargo
++---------------------------+
 ```
 
 ---
 
-## 2️⃣ Container Cache (Persistent)
-
-Persistent cache mount from host:
-
-```
-/home/mirko/jenkins_host_cache
-```
-
-Mounted inside build container as:
+# ------------------------------------------------------------
+# Host / Container Mapping
+# ------------------------------------------------------------
 
 ```
-/jenkins_container_cache
-```
-
-Inside container:
-
-```
-HOME=/jenkins_container_cache/.home
-GRADLE_USER_HOME=/jenkins_container_cache/.gradle
-PUB_CACHE=/jenkins_container_cache/.pub-cache
-CARGO_HOME=/jenkins_container_cache/.cargo
-```
-
-Build caches MUST be stable and MUST NOT live under the Jenkins workspace.
-
----
-
-## 3️⃣ Toolchains Are Read-Only
-
-Inside the build container:
-
-- Flutter SDK
-- Rust toolchain
-- Android SDK
-
-are treated as IMMUTABLE.
-
-The pipeline verifies:
-
-- Toolchains are NOT writable
-- Flutter SDK cannot be modified
-- Builds are reproducible
-
----
-
-# Clean Strategy (Pipeline Controlled)
-
-The pipeline supports:
-
-- LIGHT_CLEAN → cleans only workspace build artifacts
-- DEEP_CLEAN → clears persistent dependency caches
-
-Workspace = disposable  
-Cache = persistent  
-
-NEVER store persistent caches under workspace.
-
----
-
-# Volumes & Bind Mounts
-
-```
--v $WORKSPACE:/sudoku_app
--v /home/mirko/jenkins_host_cache:/jenkins_container_cache
-```
-
-Docker bind mount syntax:
-
-```bash
-docker run -v <host-path>:<container-path>[:opts]
+Host (WSL2 / Linux)
+├── jenkins_host_home  ← Jenkins workspace host mount
+├── jenkins_host_cache
+│     ├── gradle  → /home/jenkins/.gradle
+│     ├── pub     → /home/jenkins/.pub-cache
+│     └── cargo   → /home/jenkins/.cargo
+└── Docker daemon
+      │
+      └── Jenkins container
+          └── /var/jenkins_home/workspace/job@N  ← ephemeral source code
+              │
+              └── docker run → flutter_rust_env
+                  ├── /sudoku_app               ← bind-mounted workspace
+                  ├── /home/jenkins/.gradle     ← persistent host cache
+                  ├── /home/jenkins/.pub-cache
+                  └── /home/jenkins/.cargo
 ```
 
 ---
 
-# CI Pipeline Stages (High Level)
+# ------------------------------------------------------------
+# Flutter Container Layout
+# ------------------------------------------------------------
 
-The Jenkinsfile performs:
+```
+Container (Flutter)
+┌─────────────────────────────┐
+│ ${FLUTTER_CONTAINER_WORKSPACE}       <- mounted from host /${JOB_NAME}
+│  ├── git_checkout/
+│  ├── build/
+│  ├── android/build/
+│  ├── .gradle/
+│  └── artifacts/
+│
+│ ${FLUTTER_CONTAINER_CACHE}           <- mounted from host jenkins_host_cache
+│  ├── .home/
+│  ├── .pub-cache
+│  ├── .gradle
+│  ├── flutter/
+│  └── rust/
+│
+│ ${FLUTTER_ROOT}              <- read-only Flutter SDK
+│ ${RUSTUP_HOME}, ${CARGO_HOME} <- read-only Rust toolchain
+│ ${ANDROID_SDK_ROOT}           <- read-only Android SDK/NDK
+└─────────────────────────────┘
+```
 
-1. Infrastructure validation
-2. CI self-test (toolchain integrity checks)
-3. Repository validation
-4. Static analysis (parallel stages)
-5. Clean strategy (light or deep)
-6. Rust FFI build
-7. Flutter materialization
-8. APK / AAB build
-9. Signing injection
-10. Artifact archiving
-11. AAB validation
-12. Integration tests
-13. Documentation generation (PlantUML)
+**Key Rules**:
 
----
-
-# DIFFERENT EXECUTION CONTEXTS
-
-## 1️⃣ Host (WSL2 / Linux)
-
-- Owns Docker daemon
-- Owns persistent volumes
-- Owns jenkins_host_cache
-- Owns jenkins_host_home
-
-## 2️⃣ Jenkins Container (Runtime)
-
-- Runs Jenkins
-- Performs Git checkout into dynamic workspaces
-- Orchestrates pipeline stages
-- Launches build container
-
-## 3️⃣ Flutter Build Container
-
-- Stateless
-- Receives source code via bind mount
-- Uses host-mounted persistent caches
-- Performs compilation & signing
-- Enforces toolchain immutability
-
----
-
-# SUMMARY (Golden CI Rule)
-
-Workspace  = dynamic, disposable sandbox  
-Container Cache = stable, persistent dependency storage  
-Toolchains = immutable  
-
-Source code is bind-mounted into the build container.  
-Build containers are disposable.  
-Reproducibility and immutability are enforced by the pipeline.
+1. Workspace (FLUTTER_CONTAINER_WORKSPACE) = ephemeral → safe to delete after build  
+2. Cache (FLUTTER_CONTAINER_CACHE / host-mounted) = persistent → survives builds  
+3. NEVER store caches under ephemeral workspace  
+4. Source code is bind-mounted into build container → reproducible, isolated builds  
+5. Toolchains are read-only inside container
 
 ---
 
@@ -277,16 +250,15 @@ Manage Jenkins → Credentials → Global
 
 Create:
 
-## 1️⃣ Secret File
+1️⃣ **Secret File**  
+- Kind: Secret file  
+- ID: KEYSTORE_FILE  
+- Upload your upload-keystore.jks  
 
-Kind: Secret file  
-ID: KEYSTORE_FILE  
-Upload your upload-keystore.jks  
-
-## 2️⃣ Secret Text (3 entries)
+2️⃣ **Secret Text (3 entries)**
 
 | ID | Value |
 |----|-------|
 | KEYSTORE_PASSWORD | your keystore password |
-| KEY_PASSWORD | your key password |
-| KEY_ALIAS | upload |
+| KEY_PASSWORD     | your key password |
+| KEY_ALIAS        | upload |
