@@ -1,8 +1,3 @@
----
-
-## Example Wiki Page
-
-```markdown
 # MyApp CLI Commands
 
 ## Setup
