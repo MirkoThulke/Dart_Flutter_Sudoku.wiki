@@ -502,3 +502,19 @@ Create:
 | KEYSTORE_PASSWORD | your keystore password |
 | KEY_PASSWORD     | your key password |
 | KEY_ALIAS        | upload |
+
+---
+
+#  Integrate RUST libraries / backend into the ABB/APK build
+
+```text
+
+Make sure that *.so rust build artefacts are located in required folder.
+Otherwise, they might not be linked to the frontend.
+
+android/app/src/main/jniLibs/
+ ├── arm64-v8a/
+ │   └── librust_backend.so
+ └── armeabi-v7a/
+     └── librust_backend.so
+```
