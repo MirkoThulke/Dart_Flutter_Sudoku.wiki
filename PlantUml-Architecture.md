@@ -23,9 +23,9 @@
 
 ## 3. UI Layout
 
+
 ![app_bar_actions.png](https://github.com/MirkoThulke/Dart_Flutter_Sudoku/blob/main/doc/diagrams/app_bar_actions.png)
-![top_action_buttons.png](https://github.com/MirkoThulke/Dart_Flutter_Sudoku/blob/main/doc/diagrams/top_action_buttons.png)
-![toggle_buttons_section](https://github.com/MirkoThulke/Dart_Flutter_Sudoku/blob/main/doc/diagrams/toggle_buttons_action.png)
+![toggle_buttons_section](https://github.com/MirkoThulke/Dart_Flutter_Sudoku/blob/main/doc/diagrams/top_action_buttons.png)
 ![toggle_buttons](https://github.com/MirkoThulke/Dart_Flutter_Sudoku/blob/main/doc/diagrams/toggle_buttons.png)
 ![pattern_buttons.png](https://github.com/MirkoThulke/Dart_Flutter_Sudoku/blob/main/doc/diagrams/pattern_buttons.png)
 ![number_buttons.png](https://github.com/MirkoThulke/Dart_Flutter_Sudoku/blob/main/doc/diagrams/number_buttons.png)
