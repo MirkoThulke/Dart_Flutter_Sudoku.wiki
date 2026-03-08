@@ -1,5 +1,7 @@
 # Sudoku Flutter App – Architecture & Diagrams
 
+[Download PDF](https://github.com/MirkoThulke/Dart_Flutter_Sudoku/blob/main/doc/diagrams/all_diagrams.pdf)
+
 ## 1. Application Overview
 
 ![app.png](https://github.com/MirkoThulke/Dart_Flutter_Sudoku/blob/main/doc/diagrams/app.png)
