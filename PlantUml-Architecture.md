@@ -6,7 +6,7 @@
 
 ## 1. Application Overview
 
-![app](https://github.com/MirkoThulke/Dart_Flutter_Sudoku/blob/main/doc/diagrams/app.png)
+![app](https://github.com/MirkoThulke/Dart_Flutter_Sudoku/blob/main/doc/pictures/app.png)
 ![main](https://github.com/MirkoThulke/Dart_Flutter_Sudoku/tree/main/doc/diagrams/main.png)
 ![home_page](https://github.com/MirkoThulke/Dart_Flutter_Sudoku/tree/main/doc/diagrams/home_page.png)
 ![help_page](https://github.com/MirkoThulke/Dart_Flutter_Sudoku/tree/main/doc/diagrams/help_page.png)
