@@ -10,6 +10,9 @@ Flutter project for Android programmed in DART language , Editor : Visual Studio
 
 <img src="https://github.com/MirkoThulke/Dart_Flutter_Sudoku/blob/main/doc/pictures/flutter-app-screenshot.jpg?raw=true" width="400">
 
+## Privacy Policy
+You can find the current privacy policy [here](https://github.com/MirkoThulke/Dart_Flutter_Sudoku/blob/main/PRIVACY_POLICY.md).
+
 
 
 
